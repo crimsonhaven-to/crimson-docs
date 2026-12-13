@@ -46,8 +46,9 @@ track table doubles as the download queue:
 | --- | --- | --- | --- |
 | Spotify Web API | private playlists, Liked Songs, every song, album and ISRC | yes | the member's own Spotify app (Premium) |
 | Public link | public playlists, first 100 songs, no album | yes | the music provider |
+| YouTube link | public YouTube playlists and generated mixes, songs download from the video itself | yes for a real playlist, no for a generated mix | the music provider |
 | CSV | whatever the export holds | no | an [Exportify](https://exportify.app) file |
-| Your own playlist | songs the member adds by search | no | the music provider |
+| Your own playlist | songs the member adds by search or a YouTube link | no | the music provider |
 
 A playlist of your own lives only in Crimson Haven. Its songs have no Spotify
 metadata behind them, so they are tagged with the source's own track, artist
@@ -59,6 +60,23 @@ Any playlist can be **copied into one of your own** (Copy to edit on the playlis
 page). The copy holds the same songs in the same order, songs Spotify dropped
 included, and never syncs, so it can be edited freely while the original keeps
 following Spotify. Songs are shared, so nothing downloads twice.
+
+### YouTube playlists
+
+A YouTube playlist link can come in two ways:
+
+- **As its own playlist** from the Music page: imported as a real playlist
+  (source `youtube`) with its own page, cover, tracks and sync toggle.
+- **Into a playlist of your own**: appends the YouTube playlist's songs to an
+  existing local playlist and skips any that are already there.
+
+Every song downloads from the exact video in the link, with no matching step.
+
+Normal playlists take every entry. Playlists YouTube generates itself (auto
+mixes and radios, where the `list` id starts with `RD` or the link has
+`start_radio=1`) ask how many songs to take: 1 to 50, defaulting to 25 and
+never more than 50. Generated playlists are not kept in sync because YouTube
+regenerates them on every read; a forced sync of one is capped at 50 songs.
 
 ### Covers
 
@@ -178,8 +196,9 @@ with its own variable:
 
 The provider project must allow crimson-backend under **Settings › CI/CD › Job
 token permissions**, exactly like `SOURCES_REPO`. It declares a module-level
-`MUSIC_PROVIDER` with four methods: `match`, `search`, `fetch` and
-`public_playlist` (see `music_engine/provider.py`).
+`MUSIC_PROVIDER` with five methods: `match`, `search`, `fetch`,
+`public_playlist` and `youtube_playlist` (see `music_engine/provider.py`). The
+public backend has no provider.
 
 ## Playback
 
