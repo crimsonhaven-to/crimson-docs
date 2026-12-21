@@ -61,6 +61,22 @@ redirected request hits the login wall unauthenticated. **Fix:** this is handled
 backend serving directly instead of redirecting; if you've customised routing, avoid
 301-redirecting authenticated API calls.
 
+### Messages asks to "Reload the app to update it"
+**Cause:** the client predates end-to-end encrypted messages, and the server refuses
+plaintext. **Fix:** reload the page. The desktop and mobile apps need a build that
+bundles the current client.
+
+### A chat says someone "has not set up encrypted messages yet"
+**Cause:** that member has not opened Messages, or signed in, since encryption
+arrived, so there is no key to encrypt for. **Fix:** they sign in once and open
+Messages; the chat works from then on.
+
+### Old messages show "not sent to your current key"
+**Cause:** the member started over with a new key (every way to unlock the old one
+was lost), or joined the group after those messages were sent. **Fix:** none; the
+server never had a readable copy. A recovery code on **Account › Encrypted messages**
+prevents the first case.
+
 ## The airing calendar
 
 ### Nobody receives the "new episode aired" email
@@ -73,7 +89,7 @@ a **verified** email are ever mailed. See
 [The airing calendar](/self-hosting/airing-calendar/#turning-the-email-on).
 
 ### A member followed a title and still got nothing
-**Cause:** most often the account has no verified email (mnemonic accounts never do),
+**Cause:** most often the account has no verified email (a mnemonic account has one only after linking it),
 or that follow was made with `notify_email` off. **Fix:** `GET /account/subscriptions`
 answers both: `email_notifications` is the account-level answer, and each subscription
 carries its own `notify_email`. The calendar page shows the account-level one as a

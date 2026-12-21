@@ -381,7 +381,7 @@ auth keys) enabled, the service cannot be reached, or even detected, without you
 | Concern | Approach |
 | --- | --- |
 | Where | The Vault only. |
-| What's stored | Accounts (id, handle, and either a PBKDF2 password hash or a mnemonic account's Ed25519 public key), watch progress, preferences, and the security ledger. **No real names; email is optional.** |
+| What's stored | Accounts (id, handle, a PBKDF2 password hash, a mnemonic account's Ed25519 public key, or both), profile pictures, watch progress, preferences, member messages (end-to-end encrypted: content the server cannot read, but who wrote to whom and when), and the security ledger. **No real names; email is optional.** |
 | At rest | PostgreSQL on a LUKS volume. |
 | Backups | `pg_dump` → `age`-encrypt (recipient = an offline key) → upload to an XMR-paid, S3-compatible store. |
 | Restore | Rebuilt Vault → `ansible` → pull the latest `age` dump → `pg_restore`. Tested as part of burn drills. |

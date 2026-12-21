@@ -122,20 +122,24 @@ VITE_API_BASE_URL=https://backend.example.com docker compose up --build -d
 
 ## Where things live
 
-| File | Role |
+The client is split by domain, one folder each under `src/`:
+
+| Folder | Owns |
 | --- | --- |
-| `src/hooks.js` | API calls, stream handling, cryptographic session state. |
-| `src/clientSources.js` | The bridge to your bundled sources engine and the `/scrape-meta`, `/sign`, `/resolve` grants. |
-| `src/CrimsonPlayer.jsx` | The custom HLS/MP4 player. |
-| `src/Account.jsx` | Mnemonic and email account flows. |
-| `src/AccountSecurity.jsx` | Sessions, recent activity, data export and self-deletion, on the Account page. |
-| `src/AiringCalendar.jsx`, `src/FollowButton.jsx` | The `/calendar` page and the follow bell beside the watchlist control. |
-| `src/CrimsonWrapped.jsx` | The `/wrapped` year in review, from the account dropdown. |
-| `src/AnimeHub.jsx`, `src/ShowsHub.jsx`, `src/MoviesHub.jsx` | The per-type browse hubs (`/catalogue` redirects to `/anime`). |
-| `src/AnimeOverview.jsx`, `src/ShowOverview.jsx`, `src/MovieOverview.jsx` | Per-title pages. |
-| `src/DownloadExtension.jsx` | The `/extension` page, linking to the companion's Chrome Web Store listing. |
-| `src/offline/` | Offline downloads of movies and episodes: the Save offline dialog, the queue, `/downloads`. See [Offline downloads](/self-hosting/offline-downloads/). |
-| `security-headers.conf`, `nginx.conf` | The Nginx serving config. |
+| `api/` | Build-time config, the API client and session token, backend health |
+| `shell/` | Navigation, footer, the auth gate, error boundary, 404, the welcome tour |
+| `account/` | Sign-in (mnemonic and email), linking an email, profile picture, sessions, recent activity, data export and self-deletion, themes |
+| `e2ee/` | End-to-end encryption for [messages](/self-hosting/messages/#end-to-end-encryption): the scheme, this device's key, unlocking it |
+| `messages/` | Chats, the member directory, cards, popups |
+| `settings/` | The preferences page: playback, theme, handle, message popups |
+| `home/`, `browse/` | The landing page with admin notices, search and recommendations; the per-type hubs |
+| `anime/`, `shows/`, `movies/`, `manga/`, `livetv/`, `local/`, `music/` | One folder per kind of media: hub, overview, watch or read page |
+| `watch/` | The watch page and the HLS/MP4 player |
+| `sources/` | The bridge to your bundled sources engine and the `/scrape-meta`, `/sign`, `/resolve` grants |
+| `library/` | Watchlists, history, [the airing calendar](/self-hosting/airing-calendar/) and the follow bell |
+| `offline/` | Offline downloads of movies and episodes. See [Offline downloads](/self-hosting/offline-downloads/). |
+| `admin/`, `wrapped/`, `lumi/`, `info/` | The admin dashboard, Crimson Wrapped, Lumi, and the About, changelog and legal pages |
+| `security-headers.conf`, `nginx.conf` | The Nginx serving config |
 
 ## Client-side resolution
 

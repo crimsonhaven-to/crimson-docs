@@ -12,7 +12,7 @@ There are two ways to sign in, and they coexist:
 
 | Type | Needs | Recovery |
 | --- | --- | --- |
-| **Mnemonic (12-word phrase)** | Nothing: no email, no password, no mail server. The account *is* a key derived from the phrase on your device. Best for getting started. | None. **Lose the phrase, lose the account.** |
+| **Mnemonic (12-word phrase)** | Nothing: no email, no password, no mail server. The account *is* a key derived from the phrase on your device. Best for getting started. | Link an email and password later from the Account page. Until then, **lose the phrase, lose the account.** |
 | **Email + password** | An SMTP mail server (see [Backend environment](/reference/backend-env/)). | Verification and password reset. |
 
 Both are **invite-gated**: nobody can register without a valid invite code, so your

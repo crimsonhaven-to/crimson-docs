@@ -48,7 +48,17 @@ endpoints. See [Accounts](/reference/accounts/).
 
 ### Mnemonic account
 A passwordless account that *is* an Ed25519 key derived from a 12-word phrase held only
-on the user's device. No mail server needed; no recovery if the phrase is lost.
+on the user's device. No mail server needed. Losing the phrase loses the account,
+unless the member linked an email and password as a second way in.
+
+### Security code
+The fingerprint of a member's message encryption key, in chat settings. Two members
+who read out matching codes know nobody, the server included, swapped a key between
+them. See [Messages](/self-hosting/messages/#end-to-end-encryption).
+
+### Recovery code
+A 26-character code shown once on the Account page. It unlocks a member's encrypted
+messages when the password no longer does, for example after a password reset.
 
 ### PROXY_SECRET / NITRO_PROXY_SECRET
 The shared HMAC secret that lets the backend sign edge-proxy links and the proxy verify

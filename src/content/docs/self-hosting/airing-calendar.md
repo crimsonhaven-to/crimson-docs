@@ -112,8 +112,8 @@ a promise the architecture cannot keep and a support burden you would pay for.
 
 ### Who can be mailed
 
-Only accounts with a **verified email address**. Mnemonic accounts have a public key
-and no email, and an unverified address must not be mailed either, so both are
+Only accounts with a **verified email address**. A mnemonic account has no email
+until it links one, and an unverified address must not be mailed either, so both are
 skipped silently by the sender.
 
 Following is still allowed for those accounts, because the calendar is useful on its

@@ -1,6 +1,6 @@
 ---
 title: Accounts & the login wall
-description: The members-only login wall, the two sign-in methods, invites, the security ledger, self-service account controls and the Discord invite bot.
+description: The members-only login wall, the two sign-in methods, profile pictures, invites, notices, the security ledger, self-service account controls and the Discord invite bot.
 ---
 
 Crimson Haven is **members-only by default**.
@@ -17,7 +17,8 @@ Set `REQUIRE_LOGIN=false` to open the whole API (e.g. a public, no-accounts demo
 
 ## Two sign-in methods (they coexist)
 
-An account carries **either** an Ed25519 public key **or** an email + password hash.
+An account carries an Ed25519 public key, an email + password hash, or both: a
+mnemonic account can [link an email](#linking-an-email-to-a-mnemonic-account).
 
 ### Mnemonic (Ed25519)
 
@@ -26,8 +27,8 @@ No usernames, no passwords, no mail server. The account **is** a key derived fro
 stores the public key and verifies signatures over one-time challenges. The phrase
 never reaches the backend, so a database leak exposes no credential.
 
-> **There is no recovery.** Lose the phrase, lose the account. Tell your members to
-> write it down.
+> **There is no recovery on its own.** Lose the phrase, lose the account, unless the
+> member linked an email. Tell your members to write it down, or to link one.
 
 The client must derive keys exactly as the backend expects:
 
@@ -53,6 +54,37 @@ links are emailed as single-use, hashed tokens.
 | `POST /auth/email/resend` | Resend verification (always `200`, no account-exists oracle). |
 | `POST /auth/email/forgot` / `POST /auth/email/reset` | Start / complete a password reset. |
 
+### Linking an email to a mnemonic account
+
+From **Account › Ways to sign in**, a mnemonic member adds an email and a new
+password, signing the request with their 12 words (`POST /account/email`,
+`5/hour`). Once they open the verification link, either method signs in, and the
+mnemonic keeps working. Until then the address cannot sign in, and the member can
+link a different one. An address another account uses is refused with `409`.
+
+Linking also drops the password's copy of the member's
+[message key](/self-hosting/messages/#end-to-end-encryption). The next unlock with
+the 12 words adds it back, so whoever links an address cannot read messages with it.
+
+## Profile pictures
+
+Members upload one from **Account › Profile picture**. It shows beside their name in
+the navigation and in Messages.
+
+| Rule | Value |
+| --- | --- |
+| Upload size | 2 MB; the client crops and shrinks to 512 px first |
+| Formats | JPEG, PNG, WebP (anything else is refused before decoding) |
+| Dimensions | 2048 px a side, checked from the header before any pixel is decoded |
+| Stored as | a 256 px square WebP, re-encoded, EXIF and GPS removed |
+| Rate | 10 uploads an hour |
+| Served at | `/avatars/{token}`, public, cached forever, a new random token on every upload |
+
+The size checks run before decoding, so a small file that claims to be huge (a
+decompression bomb) is refused without allocating its pixels.
+`migrations/019_account_avatars.sql` adds `account_avatars`; it cascades away with
+the account.
+
 ## Invites (registration is always gated)
 
 Both account types need a valid invite to register. Both kinds of code go in the same
@@ -69,6 +101,15 @@ Existing accounts whose email is in `ADMIN_EMAILS` are promoted to admin on star
 the first admin is always an email account. Admins get the dashboard: user management,
 invite minting, forced metadata re-sync, and health, source and proxy stats. After the
 first seed, admins can promote and demote others from the dashboard.
+
+### Notices
+
+Under **Admin › Notices**, admins post a short notice (optional title, text up to
+1000 characters, level *info*, *warning* or *critical*) shown at the top of every
+member's home page for a chosen time: 5 minutes to a year, from presets or a custom
+value. Admins can delete one early; members can dismiss one for themselves. Posting
+and deleting are written to the security ledger. The table is
+`migrations/018_notices.sql`.
 
 ## The Lumi grant
 
@@ -129,6 +170,11 @@ Members see and act on their own sessions and ledger entries from
 | `GET /account/security-events` | Your own recent activity, from the whitelist below. |
 | `GET /account/export` | Every row this account owns, as one JSON download. |
 | `DELETE /account` | Delete it yourself, confirmed and audited. |
+| `PUT` / `DELETE /account/avatar` | Set or remove your profile picture. |
+| `POST /account/email` | Link an email and password to a mnemonic account. |
+| `GET /account/keys` | Whether you have a message key, and what unlocks it (no key material). |
+| `POST /account/keys/unlock` | The locked copies of your message key, for a password or signature. |
+| `POST /account/keys`, `PUT /account/keys/wraps` | Create or replace the key, or change what unlocks it, with the same proof. |
 
 `migrations/005_session_devices.sql` adds `user_agent`, `ip` and `last_seen_at` to
 the `sessions` table, so "where you are signed in" can name a device. Sessions that
@@ -163,6 +209,7 @@ login_success · login_failed · login_unverified · register_success
 password_reset_requested · password_reset_success · password_reset_failed
 email_verified · verify_failed · verify_resend_requested
 session_revoked · account_delete_failed · account_deleted
+owner_proof_failed · email_linked · encryption_key_created · encryption_unlocks_changed
 ```
 
 `detail` and `identity` never travel with these rows: `detail` is an internal blob
@@ -174,8 +221,8 @@ oracle for anyone who can register. The filter is on `user_id` alone.
 **Deleting the account does not delete the trail.** `security_events.user_id`
 deliberately carries no foreign key, so the ledger outlives the account it describes.
 Favorites, progress, follows and sessions do cascade, which is also correct. Self
-deletion is confirmed with a password (email accounts) or a signed challenge
-(mnemonic accounts, using the same challenge-and-sign as login), rate limited at
+deletion is confirmed with a password or a signed challenge (the same
+challenge-and-sign as login; an account with both may use either), rate limited at
 `5/hour`, and writes its audit row *before* the delete.
 
 :::caution[The rate limit has room for a typo]
