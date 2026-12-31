@@ -136,9 +136,9 @@ Android APK:
 
 - A **push to `main`** runs the typecheck and Vitest suite only.
 - A **`v*` tag** builds Linux (`AppImage`, `.deb`, `.rpm`), Windows (NSIS through
-  Wine), and Android (`.apk`) packages and uploads them to the generic package
-  registry of the **private** project `crimson-native-releases` (package
-  `crimsonhaven`) under the tagged version.
+  Wine), Android (phone `.apk`) and Android TV (`.apk`) packages and uploads them
+  to the generic package registry of the **private** project
+  `crimson-native-releases` (package `crimsonhaven`) under the tagged version.
 - The **publish job** copies those files into `latest` under version-free names,
   rewrites the `electron-updater` feed files to match, writes `release.json`, and
   creates a private GitLab release linking the versioned files.
@@ -146,7 +146,7 @@ Android APK:
   configured with `APP_RELEASES_URL` and a read-only project access token in
   `APP_RELEASES_TOKEN`, and proxies installers and updates to signed-in members.
 
-Android release APKs are signed in CI using a separate release keystore passed via
+Android release APKs (phone and TV) are signed in CI using a separate release keystore passed via
 protected CI variables (`ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`).
 Android only installs updates signed with the same key, so keep an offline backup
 of that keystore.
