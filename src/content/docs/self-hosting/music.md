@@ -78,6 +78,11 @@ mixes and radios, where the `list` id starts with `RD` or the link has
 never more than 50. Generated playlists are not kept in sync because YouTube
 regenerates them on every read; a forced sync of one is capped at 50 songs.
 
+Songs from any playlist can also be **added to one of your own**: the folder icon
+on a song adds that song, **Add to playlist** at the top adds every song the
+search and genre filter leave. Songs already there are skipped, and songs added
+this way stay when the original playlist drops them.
+
 ### Covers
 
 Any playlist can take a **custom cover**: tap the cover on its page. The browser
