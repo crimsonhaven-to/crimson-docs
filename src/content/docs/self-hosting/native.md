@@ -1,6 +1,6 @@
 ---
-title: The native app (desktop and mobile)
-description: How crimson-native wraps crimson-client in Electron and Capacitor for durable downloads, a built-in companion bridge, multi-backend selection, and private member-only releases.
+title: The native app (desktop, mobile and TV)
+description: How crimson-native wraps crimson-client in Electron and Capacitor for durable downloads, a built-in companion bridge, multi-backend selection, and private member-only releases, including the Android TV app.
 ---
 
 `crimson-native` is an optional native shell around the unmodified
@@ -106,7 +106,7 @@ browser mode.
 
 | Property / namespace | What it provides |
 | --- | --- |
-| `platform`, `appVersion`, `apiBaseUrl` | Shell platform (`windows`, `linux`, `macos`, `android`, `ios`), app version, and the active backend URL (read by the client instead of `VITE_API_BASE_URL`). |
+| `platform`, `appVersion`, `apiBaseUrl` | Shell platform (`windows`, `linux`, `macos`, `android`, `ios`, `androidtv`), app version, and the active backend URL (read by the client instead of `VITE_API_BASE_URL`). |
 | `backends` | `list()`, `current()`, `open(id)` (reloads into that backend's session), and `manage()` (opens the connect page). |
 | `media` | Streamed file writes (`begin`, `append`, `finish`, `abort`), management (`keys`, `remove`, `clear`, `usage`), moving the download folder (`chooseRoot`), and native save dialogs (`saveAs`). |
 | `discord` | `setActivity(clientId, activity)` over Discord's local IPC. |
@@ -183,6 +183,20 @@ verified end to end on an Android 16 emulator.
 | Downloads | Stored under `<app storage>/media/<backend>/<cache>/<key>` using `.part` writes and served on the page's origin with `Range`. No `chooseRoot` is needed because Android does not evict app storage. |
 | Media Session and background audio | Because Android WebView lacks `navigator.mediaSession`, the shim provides it and mirrors state into native Android Media Session (notification, lock screen, and Bluetooth controls). While playing, a `mediaPlayback` foreground service holds a wake lock and Wi-Fi lock so the next track starts with the screen off. After pausing, it leaves the foreground after 60 s while keeping the notification. Unplugging headphones pauses playback. |
 
+### Android TV
+
+The TV flavor targets Android TV and Google TV boxes with a **remote-first**
+layout and app id `to.crimsonhaven.app.tv`, so it installs alongside the phone app.
+It reuses the Android shell and companion, adds a leanback launcher entry, gets
+remote focus from the client and maps Back to `CrimsonNative.tv.exit()` at the
+root. Notifications, messages and the welcome tour are off on TV. Pairing by TV
+code and the in-app updater arrive in M9; until then, update by installing the
+next TV APK over the current one.
+
+Playwright keyboard tests cover the client flows. Emulator and physical-box
+checks (the launcher, remote keys, playback, Live TV, music, downloads and
+overscan) are still pending.
+
 ### iOS (written, not yet compiled or run)
 
 The iOS port (`mobile/ios`, Capacitor with Swift Package Manager, **iOS 15+**)
@@ -214,8 +228,8 @@ registry proxied by `crimson-backend` to signed-in members only.
 ### Build and private registry
 
 1. Pushing a `v<semver>` tag on `crimson-native` triggers CI builds for Linux
-   (`AppImage`, `.deb`, `.rpm`), Windows (NSIS installer built through Wine), and
-   Android (signed `.apk`).
+   (`AppImage`, `.deb`, `.rpm`), Windows (NSIS installer built through Wine),
+   Android (signed phone `.apk`) and Android TV (signed TV `.apk`).
 2. Each build job uploads its files to the generic package registry of the
    **private** project `crimson-native-releases` (package `crimsonhaven`) under
    the tagged version.
@@ -255,7 +269,8 @@ memory.
 | Linux (any distro) | `Crimsonhaven-<version>-x86_64.AppImage` | Mark executable (`chmod +x`) and run. Updates itself in place. |
 | Debian / Ubuntu | `crimsonhaven_<version>_amd64.deb` | Install with `sudo apt install ./crimsonhaven_<version>_amd64.deb`. Updates via a polkit prompt. |
 | Fedora / openSUSE | `crimsonhaven-<version>.x86_64.rpm` | Install with `sudo dnf install ./crimsonhaven-<version>.x86_64.rpm`. Updates via a polkit prompt. |
-| Android | `Crimsonhaven-<version>.apk` | Allow installing from your browser when prompted. No in-app updater yet: download the newer APK from the website's app card and install it over the previous one. Android requires the same signing key for upgrades, so the release keystore must never be lost. |
+| Android | `Crimsonhaven-<version>.apk` | Phone and tablet build. Allow installing from your browser when prompted. No in-app updater yet: download the newer APK from the website's app card and install it over the previous one. Android requires the same signing key for upgrades, so the release keystore must never be lost. |
+| Android TV | `Crimsonhaven-TV-<version>.apk` | TV and Google TV build with remote navigation and app id `to.crimsonhaven.app.tv`. Install it over ADB (`adb install -r`) or from a USB stick, then start it from the TV launcher. It installs alongside the phone app. No in-app updater yet; install the next TV APK over it. |
 | macOS | Not built yet | Needs a macOS runner; unsigned macOS builds cannot auto-update. |
 
 ## Self-hosting and offering the app
