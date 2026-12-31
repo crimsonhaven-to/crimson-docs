@@ -189,13 +189,22 @@ The TV flavor targets Android TV and Google TV boxes with a **remote-first**
 layout and app id `to.crimsonhaven.app.tv`, so it installs alongside the phone app.
 It reuses the Android shell and companion, adds a leanback launcher entry, gets
 remote focus from the client and maps Back to `CrimsonNative.tv.exit()` at the
-root. Notifications, messages and the welcome tour are off on TV. Pairing by TV
-code and the in-app updater arrive in M9; until then, update by installing the
-next TV APK over the current one.
+root. Notifications and background message checks stay off on TV, while Messages
+and Lumi chat are available in the app with on-screen keyboard replies. Pairing
+uses a code shown on the TV and confirmed on a signed-in phone. TV home puts
+Continue Watching first, settings show the installed version, backend and
+download storage, and the welcome tour is adapted to the remote.
 
-Playwright keyboard tests cover the client flows. Emulator and physical-box
-checks (the launcher, remote keys, playback, Live TV, music, downloads and
-overscan) are still pending.
+The TV shell includes an in-app updater: it checks the connected backend's
+release metadata 15 seconds after launch and every 6 hours, offers a newer TV
+APK, and downloads and verifies it through `PackageInstaller`. The first install
+still uses ADB or a USB stick; after that, updates happen on the TV with the
+remote. The website's app card lists the phone and TV APKs separately.
+
+Playwright keyboard tests cover the client flows through pairing, playback,
+Messages, Lumi chat, settings, the tour and updates. Emulator and physical-box
+checks (the launcher, remote keys, playback, Live TV, music, downloads, the
+update permission and installer screens, and overscan) are still pending.
 
 ### iOS (written, not yet compiled or run)
 
@@ -270,7 +279,7 @@ memory.
 | Debian / Ubuntu | `crimsonhaven_<version>_amd64.deb` | Install with `sudo apt install ./crimsonhaven_<version>_amd64.deb`. Updates via a polkit prompt. |
 | Fedora / openSUSE | `crimsonhaven-<version>.x86_64.rpm` | Install with `sudo dnf install ./crimsonhaven-<version>.x86_64.rpm`. Updates via a polkit prompt. |
 | Android | `Crimsonhaven-<version>.apk` | Phone and tablet build. Allow installing from your browser when prompted. No in-app updater yet: download the newer APK from the website's app card and install it over the previous one. Android requires the same signing key for upgrades, so the release keystore must never be lost. |
-| Android TV | `Crimsonhaven-TV-<version>.apk` | TV and Google TV build with remote navigation and app id `to.crimsonhaven.app.tv`. Install it over ADB (`adb install -r`) or from a USB stick, then start it from the TV launcher. It installs alongside the phone app. No in-app updater yet; install the next TV APK over it. |
+| Android TV | `Crimsonhaven-TV-<version>.apk` | TV and Google TV build with remote navigation and app id `to.crimsonhaven.app.tv`. Install it over ADB (`adb install -r`) or from a USB stick, then start it from the TV launcher. It installs alongside the phone app. Later updates are offered inside the app from the connected backend's release metadata; allow installing unknown apps once when Android asks. |
 | macOS | Not built yet | Needs a macOS runner; unsigned macOS builds cannot auto-update. |
 
 ## Self-hosting and offering the app
